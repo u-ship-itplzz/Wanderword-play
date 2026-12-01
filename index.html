@@ -1,0 +1,701 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Wanderword">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#2f8a4a">
+<title>Wanderword</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<style>
+@font-face{font-family:Fredoka;font-weight:500;font-display:swap;src:url(fonts/fredoka-latin-500-normal.woff2) format("woff2")}
+@font-face{font-family:Fredoka;font-weight:600;font-display:swap;src:url(fonts/fredoka-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:Fredoka;font-weight:700;font-display:swap;src:url(fonts/fredoka-latin-700-normal.woff2) format("woff2")}
+@font-face{font-family:Nunito;font-weight:500;font-display:swap;src:url(fonts/nunito-latin-500-normal.woff2) format("woff2")}
+@font-face{font-family:Nunito;font-weight:700;font-display:swap;src:url(fonts/nunito-latin-700-normal.woff2) format("woff2")}
+@font-face{font-family:Nunito;font-weight:800;font-display:swap;src:url(fonts/nunito-latin-800-normal.woff2) format("woff2")}
+/* VOICE  playful travel puzzle, calm and tidy, no clutter
+   IDEA   a traveller's postcard set: every stop is a painted landscape, every puzzle a step toward the next card
+   PICTURE layered landscape scenes per destination; in play, the letter board itself fills the screen
+   COLOUR  white board on a ground tinted by the current destination; one accent per place; bright translucent capsules
+   TYPE    Fredoka for letters, titles and numbers; Nunito for text
+   LAYOUT  phone: bar, hint line, board, words, tools; laptop: board left, words and tools in a 340px column */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d1214);--ink:light-dark(#1b2427,#eef3f2);--mut:light-dark(#5b676b,#9fb0b3);--card:light-dark(#ffffff,#172023);--line:light-dark(#e2e6e3,#2a3538);--ac:#2f8a4a;--ground:color-mix(in srgb,var(--ac) 9%,var(--bg));--disp:Fredoka,ui-rounded,"SF Pro Rounded",system-ui,sans-serif}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:var(--ground);color:var(--ink);font:16px/1.5 Nunito,ui-rounded,system-ui,sans-serif;overflow:hidden;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+button{font:inherit;color:inherit;cursor:pointer;-webkit-user-select:none;user-select:none}
+button:focus-visible{outline:3px solid var(--ac);outline-offset:2px}
+#app{height:100%}
+.screen{height:100%;overflow-y:auto;overflow-x:hidden}
+svg .veil{fill:light-dark(transparent,rgba(5,10,20,.34))}
+.coins{display:inline-flex;align-items:center;gap:6px;background:var(--card);border-radius:999px;padding:5px 12px 5px 5px;font:700 16px/1 var(--disp);font-variant-numeric:tabular-nums;box-shadow:0 0 0 1px var(--line);white-space:nowrap}
+.coins i{width:24px;height:24px;border-radius:50%;background:radial-gradient(circle at 35% 32%,#fff3b0 0 18%,#f6c23a 45%,#cf8d0d);box-shadow:inset 0 0 0 2px #dca021}
+.ib{width:44px;height:44px;border-radius:14px;border:0;background:var(--card);display:grid;place-items:center;box-shadow:0 0 0 1px var(--line);flex:none}
+/* home */
+.hero{position:relative;height:min(40vh,400px);min-height:220px}
+.sc{position:absolute;inset:0;overflow:hidden}
+.sc svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.hbar{position:relative;z-index:1;display:flex;align-items:center;gap:10px;padding:14px 16px;max-width:760px;margin:0 auto}
+.brand{font:700 22px/1 var(--disp);background:rgba(255,255,255,.9);color:#1b2427;padding:10px 15px;border-radius:999px;margin-right:auto}
+.av{width:46px;height:46px;border-radius:50%;overflow:hidden;border:3px solid #fff;padding:0;position:relative;background:#fff;flex:none}
+.av svg{position:absolute;inset:0;width:100%;height:100%}
+.hbody{position:relative;z-index:1;max-width:760px;margin:-56px auto 0;padding:0 16px 28px}
+.next{background:var(--card);border-radius:24px;padding:18px 18px 16px;box-shadow:0 0 0 1px var(--line),0 18px 36px -28px rgba(0,0,0,.55)}
+.lab{font-size:14px;color:var(--mut);font-weight:700}
+.next h1{font:700 clamp(32px,8vw,46px)/1.05 var(--disp);margin:2px 0 12px;letter-spacing:-.01em;text-wrap:balance}
+.prog{height:10px;border-radius:9px;background:color-mix(in srgb,var(--ac) 16%,var(--card));overflow:hidden}
+.prog i{display:block;height:100%;background:var(--ac);border-radius:inherit;min-width:10px}
+.row{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:8px;font-size:15px;color:var(--mut);font-weight:700}
+.play{width:100%;margin-top:16px;font:700 21px/1 var(--disp);background:var(--ac);color:#fff;border:0;border-radius:18px;padding:18px;box-shadow:inset 0 -4px 0 rgba(0,0,0,.18)}
+.play:active{transform:translateY(2px);box-shadow:inset 0 -2px 0 rgba(0,0,0,.18)}
+.modes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:12px}
+.mode{background:var(--card);border:0;box-shadow:0 0 0 1px var(--line);border-radius:20px;padding:14px 12px;text-align:left;display:grid;gap:3px;align-content:start;min-height:120px}
+.mode svg{width:30px;height:30px;color:var(--ac);margin-bottom:6px}
+.mode b{font:600 18px/1.1 var(--disp)}
+.mode span{font-size:13px;color:var(--mut);font-weight:700;line-height:1.3}
+.foot{font-size:13px;color:var(--mut);text-align:center;margin:18px 0 0}
+/* pages */
+.pbar{position:sticky;top:0;z-index:3;display:flex;align-items:center;gap:12px;padding:12px 16px;background:var(--ground)}
+.pbar h2{font:700 26px/1 var(--disp);margin:0 auto 0 0}
+.page{max-width:760px;margin:0 auto;padding:0 16px 32px}
+.legend{font-size:13px;color:var(--mut);margin:0 0 12px;font-weight:700}
+.dests{list-style:none;margin:0;padding:0;display:grid;gap:14px}
+.dest{background:var(--card);border-radius:22px;overflow:hidden;box-shadow:0 0 0 1px var(--line)}
+.thumb{height:118px;position:relative}
+.dest.lock .thumb{filter:grayscale(.9) brightness(.92)}
+.dinfo{display:flex;justify-content:space-between;align-items:baseline;gap:4px 12px;flex-wrap:wrap;padding:12px 14px 2px}
+.dinfo h3{font:700 22px/1.1 var(--disp);margin:0}
+.dinfo span{font-size:14px;color:var(--mut);font-weight:700}
+.lvls{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:6px;padding:10px 14px 14px}
+.lv{position:relative;aspect-ratio:1;min-height:44px;border-radius:13px;border:0;background:color-mix(in srgb,var(--ac) 7%,var(--card));box-shadow:0 0 0 1px var(--line);font:600 17px/1 var(--disp)}
+.lv small{position:absolute;top:3px;right:5px;font-size:11px;color:var(--mut)}
+.lv.done{background:color-mix(in srgb,var(--ac) 22%,var(--card));box-shadow:none}
+.lv.cur{background:var(--ac);color:#fff;box-shadow:none}
+.lv.cur small{color:#fff}
+.lv:disabled{opacity:.38;cursor:default}
+.beyond{padding:16px}
+.beyond p{margin:4px 0 12px;color:var(--mut)}
+/* profile */
+.me{display:flex;align-items:center;gap:16px;margin:4px 0 18px}
+.me .av{width:84px;height:84px;border-width:4px;box-shadow:0 0 0 1px var(--line)}
+.me h3{font:700 28px/1.05 var(--disp);margin:0}
+.me p{margin:4px 0 0;color:var(--mut);font-weight:700}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(9.5em,1fr));gap:10px;margin:0 0 22px}
+.stat{background:var(--card);border-radius:18px;padding:12px 14px;box-shadow:0 0 0 1px var(--line)}
+.stat b{display:block;font:700 28px/1.1 var(--disp);font-variant-numeric:tabular-nums}
+.stat span{font-size:13px;color:var(--mut);font-weight:700}
+.h4{font:700 20px/1.2 var(--disp);margin:0 0 4px}
+.sub{margin:0 0 12px;color:var(--mut);font-size:14px}
+.badges{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px 10px;margin-bottom:24px}
+.badge{border:0;background:none;padding:0;display:grid;justify-items:center;gap:6px;font-size:12px;font-weight:700;color:var(--mut);text-align:center;line-height:1.2}
+.badge .bc{position:relative;width:100%;max-width:72px;aspect-ratio:1;border-radius:50%;overflow:hidden;box-shadow:0 0 0 1px var(--line)}
+.badge.sel .bc{box-shadow:0 0 0 3px var(--card),0 0 0 6px var(--ac)}
+.badge:disabled .bc{filter:grayscale(1) brightness(.85);opacity:.5}
+.set{display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--card);border-radius:18px;padding:10px 12px 10px 16px;box-shadow:0 0 0 1px var(--line);margin-bottom:10px;font-weight:700}
+.tg{min-width:76px;min-height:44px;border-radius:12px;border:0;background:color-mix(in srgb,var(--ac) 14%,var(--card));font:600 16px var(--disp)}
+.tg[aria-pressed=true]{background:var(--ac);color:#fff}
+.tg.warn{background:#c8402b;color:#fff}
+/* game */
+.game{display:flex;flex-direction:column;overflow:hidden}
+.gbar{display:flex;align-items:center;gap:12px;padding:10px 16px 6px;max-width:1120px;width:100%;margin:0 auto;flex:none}
+.gt{flex:1;display:grid;line-height:1.15}
+.gt b{font:700 21px/1.1 var(--disp);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gt span{font-size:13px;color:var(--mut);font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gbody{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto auto minmax(0,1fr) auto;grid-template-areas:"top" "bub" "board" "words" "tools";gap:8px;padding:2px 16px 14px;width:100%;max-width:1120px;margin:0 auto}
+.gtop{grid-area:top}
+.bub{grid-area:bub;min-height:34px;display:flex;align-items:center;justify-content:center;text-align:center;font-size:14px;font-weight:700;color:var(--mut);text-wrap:balance;line-height:1.25}
+.bub span{font:600 20px/1 var(--disp);letter-spacing:.08em;padding:7px 14px;border-radius:999px;background:var(--ac);color:#fff}
+.bub.ok span{background:#2c9a55}
+.bub.no span{background:var(--mut);animation:shake .3s}
+.bbox{grid-area:board;display:grid;place-items:center}
+.game{--chrome:318px}
+.game[data-mode=daily]{--chrome:352px}
+.game[data-mode=rush]{--chrome:300px}
+.game[data-type=synonym],.game[data-type=opposite]{--chrome:380px}
+.board{width:min(100%,calc(100vh - var(--chrome)));width:min(100%,calc(100dvh - var(--chrome)));min-width:min(100%,230px);aspect-ratio:1;background:var(--card);border-radius:20px;padding:2.4%;box-shadow:0 0 0 1px var(--line),0 22px 40px -30px rgba(0,0,0,.6);touch-action:none;-webkit-user-select:none;user-select:none;cursor:pointer}
+.inner{position:relative;width:100%;height:100%;container-type:inline-size}
+.inner svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+.cells{position:absolute;inset:0;display:grid;grid-template-columns:repeat(var(--n),1fr);grid-template-rows:repeat(var(--n),1fr);pointer-events:none}
+.c{display:grid;place-items:center;font:600 calc(min(92vw,60vh)/var(--n)*.46)/1 var(--disp);font-size:calc(100cqw/var(--n)*.5);border-radius:50%}
+.c.glow{background:radial-gradient(circle,rgba(246,194,58,.75) 0 52%,transparent 54%)}
+.c.anc{background:radial-gradient(circle,color-mix(in srgb,var(--ac) 40%,transparent) 0 52%,transparent 54%)}
+.cap{stroke-width:.8;stroke-linecap:round;opacity:.5}
+.cap.fresh{animation:pop .35s ease-out}
+.selln{stroke:var(--ac);stroke-width:.8;stroke-linecap:round;opacity:.38}
+.words{grid-area:words;list-style:none;margin:0;padding:2px;display:flex;flex-wrap:wrap;gap:6px 7px;justify-content:center;align-content:flex-start;overflow-y:auto}
+.w{font:600 15px/1 var(--disp);letter-spacing:.04em;padding:8px 11px;border-radius:999px;background:var(--card);box-shadow:0 0 0 1px var(--line);display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.w.f{background:color-mix(in srgb,var(--c) 34%,var(--card));box-shadow:none;color:var(--mut);text-decoration:line-through;text-decoration-thickness:2px}
+.sl{display:inline-flex;gap:2px}
+.w i{font-style:normal;display:inline-block;width:.78em;text-align:center;border-bottom:2px solid color-mix(in srgb,var(--ink) 35%,transparent);line-height:1.2}
+.w.f i{border-color:transparent}
+.w b{font-weight:700;letter-spacing:.03em}
+.w .ar{color:var(--mut)}
+.tools{grid-area:tools;display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tool{display:flex;align-items:center;justify-content:center;gap:7px;min-height:50px;border:0;border-radius:16px;background:var(--card);box-shadow:0 0 0 1px var(--line);font:600 16px/1 var(--disp);padding:8px;white-space:nowrap}
+.tool svg{width:24px;height:24px;color:var(--ac);flex:none}
+.tool em{font-style:normal;font-size:13px;background:color-mix(in srgb,#f6c23a 30%,var(--card));padding:4px 7px;border-radius:999px;font-variant-numeric:tabular-nums}
+.tool:disabled{opacity:.45}
+.post{display:none}
+.post span{position:absolute;left:10px;bottom:10px;z-index:1;background:rgba(255,255,255,.92);color:#1b2427;font:600 15px/1 var(--disp);padding:8px 12px;border-radius:999px}
+.quote{background:var(--card);border-radius:18px;padding:12px 16px;box-shadow:0 0 0 1px var(--line)}
+.quote p{margin:0;font:500 clamp(17px,4.4vw,21px)/1.4 var(--disp);text-wrap:pretty}
+.quote cite{display:block;margin-top:4px;font-size:13px;color:var(--mut);font-style:normal;font-weight:700}
+.blank{display:inline-block;min-width:calc(var(--len)*.58em);height:1.1em;border-bottom:3px solid var(--ac);vertical-align:-3px;color:var(--ac);font-weight:700}
+.quote b{background:color-mix(in srgb,var(--c) 38%,transparent);border-radius:6px;padding:0 3px;font-weight:600}
+.rush{display:flex;align-items:center;gap:12px;background:var(--card);border-radius:16px;padding:10px 14px;box-shadow:0 0 0 1px var(--line)}
+.tb{flex:1;height:12px;border-radius:9px;background:color-mix(in srgb,var(--ac) 16%,var(--card));overflow:hidden}
+.tb i{display:block;height:100%;background:var(--ac);border-radius:inherit}
+.rush b{font:700 22px/1 var(--disp);font-variant-numeric:tabular-nums;min-width:3ch;text-align:right;white-space:nowrap}
+.rush span{font:600 15px/1 var(--disp);color:var(--mut);white-space:nowrap}
+@media(min-width:820px) and (min-aspect-ratio:1/1){
+.gbody{grid-template-columns:minmax(0,1fr) 360px;grid-template-rows:auto auto auto minmax(0,1fr) auto;grid-template-areas:"board post" "board top" "board bub" "board words" "board tools";column-gap:28px;padding-top:8px}
+.game[data-mode]{--chrome:100px}
+.bbox{align-self:start}
+.post{display:block;grid-area:post;position:relative;height:140px;border-radius:20px;overflow:hidden;box-shadow:0 0 0 1px var(--line)}
+.words{justify-content:flex-start;max-height:none}
+.bub{justify-content:flex-start;text-align:left}
+}
+/* modal + toast */
+.modal{position:fixed;inset:0;z-index:20;background:rgba(8,14,18,.5);display:grid;align-items:end;justify-items:center}
+.sheet{width:min(520px,100%);max-height:94%;overflow-y:auto;background:var(--card);border-radius:26px 26px 0 0;animation:up .32s ease-out}
+.msc{height:150px;position:relative}
+.mc{padding:18px 20px 22px}
+.mc h2{font:700 32px/1.06 var(--disp);margin:0 0 6px;text-wrap:balance}
+.mc p{margin:0 0 6px;color:var(--mut);font-weight:700}
+.mq{font:500 20px/1.4 var(--disp);color:var(--ink)!important;margin:4px 0 4px!important}
+.trip{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;margin:14px 0 4px;font-weight:700;font-size:14px}
+.big{font:700 clamp(56px,16vw,76px)/1 var(--disp);color:var(--ac);margin:2px 0 4px;font-variant-numeric:tabular-nums}
+.btns{display:grid;gap:10px;margin-top:18px}
+.btn{min-height:52px;border:0;border-radius:16px;background:var(--ac);color:#fff;font:700 18px/1 var(--disp);box-shadow:inset 0 -4px 0 rgba(0,0,0,.18)}
+.btn.ghost{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1px var(--line)}
+.toast{position:fixed;left:50%;bottom:22px;z-index:30;transform:translate(-50%,16px);opacity:0;background:var(--ink);color:var(--bg);padding:11px 16px;border-radius:14px;font-weight:700;font-size:14px;transition:opacity .25s,transform .25s;pointer-events:none;width:max-content;max-width:calc(100% - 32px);text-align:center}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+@keyframes pop{from{stroke-width:.25;opacity:.15}}
+@keyframes up{from{transform:translateY(40px);opacity:0}}
+@keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+@media(min-width:600px){.modal{align-items:center;padding:24px}.sheet{border-radius:26px}}
+@media(max-width:430px){.modes{grid-template-columns:1fr 1fr}.modes .mode:last-child{grid-column:1/-1;min-height:0;grid-template-columns:auto 1fr;column-gap:12px;align-items:center}.modes .mode:last-child svg{grid-row:span 2;margin:0}.lvls{grid-template-columns:repeat(5,minmax(0,1fr))}.badges{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app">
+<section class="screen" id="home">
+  <div class="hero"><div class="sc" id="hScene"></div>
+    <div class="hbar"><span class="brand">Wanderword</span><span class="coins"><i></i><b>0</b></span><button class="av" id="hAv" aria-label="Your profile"></button></div>
+  </div>
+  <div class="hbody">
+    <div class="next">
+      <span class="lab">Next stop</span>
+      <h1 id="hDest">Meadow Valley</h1>
+      <div class="prog"><i id="hBar"></i></div>
+      <div class="row"><span id="hLvl"></span><span id="hStep"></span></div>
+      <button class="play" id="playBtn">Play</button>
+    </div>
+    <div class="modes">
+      <button class="mode" data-go="daily"><svg viewBox="0 0 32 32" fill="currentColor"><path d="M6 20c0-6 3-10 8-12l1 2c-3 2-4 4-4 6h3v8H6zm12 0c0-6 3-10 8-12l1 2c-3 2-4 4-4 6h3v8h-8z"/></svg><b>Daily quote</b><span id="mDaily"></span></button>
+      <button class="mode" data-go="rush"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><circle cx="16" cy="18" r="10"/><path d="M16 18l5-4M13 4h6M16 4v4"/></svg><b>Word rush</b><span id="mRush"></span></button>
+      <button class="mode" data-go="map"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round"><path d="M4 8l8-3 8 3 8-3v19l-8 3-8-3-8 3z"/><path d="M12 5v19M20 8v19"/></svg><b>Journey</b><span id="mMap"></span></button>
+    </div>
+    <p class="foot">No ads, no purchases. Coins come only from playing.</p>
+  </div>
+</section>
+
+<section class="screen" id="map" hidden>
+  <div class="pbar"><button class="ib" data-back aria-label="Back"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><h2>Journey</h2><span class="coins"><i></i><b>0</b></span></div>
+  <div class="page">
+    <p class="legend">Marks: ? hidden words, = same meaning, ≠ opposites, ▲ summit. Clear a place to travel on.</p>
+    <ul class="dests" id="mapList"></ul>
+  </div>
+</section>
+
+<section class="screen" id="prof" hidden>
+  <div class="pbar"><button class="ib" data-back aria-label="Back"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><h2>Explorer</h2><span class="coins"><i></i><b>0</b></span></div>
+  <div class="page">
+    <div class="me"><div class="av" id="pAv"></div><div><h3 id="pName">Explorer</h3><p id="pLine"></p></div></div>
+    <div class="stats" id="pStats"></div>
+    <h4 class="h4">Postcard badges</h4>
+    <p class="sub">Reach a place to collect its postcard, then tap one to wear it.</p>
+    <div class="badges" id="pBadges"></div>
+    <h4 class="h4">Settings</h4>
+    <div class="set"><span>Sound effects</span><button class="tg" id="sndBtn" aria-pressed="true">On</button></div>
+    <div class="set"><span id="syncLine">Progress saved on this device</span></div>
+    <div class="set"><span>Start the journey over</span><button class="tg" id="resetBtn">Reset</button></div>
+  </div>
+</section>
+
+<section class="screen game" id="game" hidden>
+  <header class="gbar">
+    <button class="ib" id="gBack" aria-label="Back"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    <div class="gt"><b id="gTitle">Garden</b><span id="gSub"></span></div>
+    <span class="coins"><i></i><b>0</b></span>
+  </header>
+  <div class="gbody">
+    <div class="post sc" id="gPost"></div>
+    <div class="gtop" id="gTop" hidden></div>
+    <div class="bub" id="bub" aria-live="polite"></div>
+    <div class="bbox"><div class="board" id="board"><div class="inner" id="inner"><svg id="svg" viewBox="0 0 7 7" preserveAspectRatio="none"><g id="caps"></g><g id="selg"></g></svg><div class="cells" id="cells"></div></div></div></div>
+    <ul class="words" id="words"></ul>
+    <div class="tools" id="tools">
+      <button class="tool" id="hLamp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="7" y="6" width="10" height="13" rx="3.5"/><path d="M10 6V4h4v2M9 21h6"/><circle cx="12" cy="12.5" r="2.2" fill="currentColor" stroke="none"/></svg><span>First letter</span><em>25</em></button>
+      <button class="tool" id="hComp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z" fill="currentColor" stroke-linejoin="round"/></svg><span>Show word</span><em>75</em></button>
+    </div>
+  </div>
+</section>
+</div>
+<div class="modal" id="modal" hidden><div class="sheet" id="sheet" role="dialog" aria-modal="true"></div></div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const rng=a=>()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+const hs=s=>{let h=2166136261;for(const c of s)h=Math.imul(h^c.charCodeAt(0),16777619);return h>>>0};
+const shuf=(a,r)=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const th=(n,w)=>({n,w:w.split(' ')});
+
+const DESTS=[
+{id:'meadow',name:'Meadow Valley',style:'hills',deco:'flowers',sky:['#79c7ff','#e2f5ff'],land:['#b2e08f','#7fc766','#4fa154'],sun:'#ffd447',ac:'#2f8a4a',themes:[
+ th('Garden','ROSE TULIP DAISY LILY ORCHID VIOLET POPPY IRIS LILAC PANSY PEONY ASTER DAHLIA CLOVER MARIGOLD'),
+ th('Farm animals','COW PIG HORSE SHEEP GOAT DUCK HEN GOOSE DONKEY LLAMA TURKEY ROOSTER CALF LAMB PONY'),
+ th('Fruit bowl','APPLE PEAR PLUM GRAPE MANGO PEACH CHERRY LEMON LIME MELON KIWI BANANA ORANGE BERRY APRICOT'),
+ th('Weather','RAIN SNOW SUNNY CLOUD STORM WIND FOG HAIL MIST BREEZE THUNDER RAINBOW FROST DRIZZLE SLEET'),
+ th('Colors','RED BLUE GREEN YELLOW PURPLE PINK BROWN BLACK WHITE ORANGE SILVER GOLD TEAL CORAL IVORY'),
+ th('Breakfast','TOAST EGGS BACON CEREAL MUFFIN WAFFLE BAGEL HONEY JAM OATMEAL YOGURT COFFEE JUICE PANCAKE SYRUP')]},
+{id:'coast',name:'Coral Coast',style:'coast',deco:'palms',sky:['#4fbfee','#d4f4ff'],land:['#5aa36b','#1695c4'],ground:'#f1d595',sun:'#fff1a8',ac:'#0b7fa8',themes:[
+ th('Sea life','SHARK WHALE CRAB SQUID OCTOPUS DOLPHIN SEAL CORAL TURTLE STARFISH LOBSTER EEL SHRIMP CLAM OYSTER'),
+ th('Beach day','SAND TOWEL SHELL WAVE BUCKET SPADE KITE TIDE SURF DUNE CASTLE COOLER SANDAL UMBRELLA SUNHAT'),
+ th('Sailing','BOAT SAIL MAST DECK ANCHOR HELM KEEL ROPE CAPTAIN HARBOR CREW CABIN RUDDER COMPASS VOYAGE'),
+ th('Tropical fruit','COCONUT PAPAYA GUAVA MANGO PINEAPPLE LYCHEE BANANA LIME DATE FIG STARFRUIT ACAI TAMARIND KUMQUAT PLANTAIN'),
+ th('Water sports','SWIM DIVE SURF KAYAK CANOE ROWING SNORKEL PADDLE WATERSKI RAFT SCUBA JETSKI SAILING FLOAT REGATTA'),
+ th('Fish market','SALMON TUNA COD TROUT BASS PIKE CARP HALIBUT SARDINE MACKEREL ANCHOVY MARLIN SNAPPER GROUPER PERCH')]},
+{id:'dunes',name:'Saffron Dunes',style:'dunes',deco:'cacti',sky:['#ffb067','#ffe8c2'],land:['#f5c27a','#e9a253','#d4823a'],sun:'#fff3d1',ac:'#b5581a',themes:[
+ th('Desert','SAND DUNE CAMEL CACTUS OASIS MIRAGE SCORPION LIZARD HEAT DRY CANYON MESA SUN DROUGHT VULTURE'),
+ th('Spices','CUMIN SAFFRON PEPPER GINGER CLOVE NUTMEG PAPRIKA TURMERIC CINNAMON CARDAMOM ANISE SUMAC MACE CHILI FENNEL'),
+ th('Gemstones','RUBY JADE OPAL PEARL TOPAZ GARNET AMBER EMERALD DIAMOND QUARTZ ONYX AGATE JASPER SAPPHIRE BERYL'),
+ th('Ancient world','PYRAMID TEMPLE PHARAOH SPHINX SCROLL MUMMY TOMB OBELISK CHARIOT EMPIRE RUINS RELIC PAPYRUS TABLET COLUMN'),
+ th('Reptiles','SNAKE GECKO IGUANA COBRA PYTHON TORTOISE ALLIGATOR VIPER ADDER CHAMELEON SKINK MONITOR ANOLE BOA TURTLE'),
+ th('Bazaar','STALL CARPET LANTERN POTTERY SILK BASKET SPICE TEA COPPER DATES BRASS RUG VASE MERCHANT BARTER')]},
+{id:'pines',name:'Whispering Pines',style:'hills',deco:'pines',sky:['#9fd6c4','#eefaf4'],land:['#7fb596','#4f8f6e','#2f6a4d'],sun:'#fffbe0',tree:'#1d4a35',ac:'#2a6b4c',themes:[
+ th('Trees','OAK PINE MAPLE BIRCH CEDAR ELM ASPEN WILLOW SPRUCE FIR ASH BEECH HEMLOCK CYPRESS REDWOOD'),
+ th('Forest animals','DEER FOX BEAR WOLF OWL MOOSE RABBIT BADGER SQUIRREL RACCOON BEAVER LYNX ELK SKUNK HEDGEHOG'),
+ th('Birds','ROBIN EAGLE HAWK CROW SPARROW FINCH WREN JAY HERON PIGEON PARROT FALCON SWALLOW CARDINAL STARLING'),
+ th('Hiking','TRAIL BOOTS MAP SUMMIT PACK COMPASS STICK RIDGE PATH CAIRN WATER SNACK HAT JACKET SWITCHBACK'),
+ th('Camping','TENT FIRE LOG LANTERN COT TARP STOVE KETTLE SMORES HAMMOCK CANTEEN FLASHLIGHT BLANKET KINDLING EMBERS'),
+ th('Woodland floor','MOSS FERN ACORN PINECONE BARK STUMP LEAF TWIG BERRY BROOK GROVE GLADE THICKET CLEARING TOADSTOOL')]},
+{id:'glacier',name:'Glacier Peaks',style:'peaks',deco:'snowpines',sky:['#7fb0ee','#eef6ff'],land:['#c7d6ea','#9db4d2','#7690b6'],ground:'#eef4fb',sun:'#ffffff',tree:'#2f5a56',ac:'#3567a8',themes:[
+ th('Winter','SNOW ICE FROST SLED SKATE SCARF MITTENS BOOTS IGLOO BLIZZARD SNOWMAN COCOA FLAKE CHILL WINTER'),
+ th('Mountains','PEAK SUMMIT CLIFF VALLEY RIDGE SLOPE GLACIER CREVASSE AVALANCHE CAVE PASS GORGE ALPINE BOULDER CRAG'),
+ th('Soccer','GOAL PENALTY STRIKER KEEPER CORNER OFFSIDE REFEREE PITCH HEADER DRIBBLE TACKLE VOLLEY MIDFIELD DEFENDER WHISTLE'),
+ th('Winter sports','SKI SNOWBOARD LUGE CURLING HOCKEY BOBSLED BIATHLON SLALOM JUMP SKATING PUCK HELMET GOGGLES POLES LIFT'),
+ th('Hot drinks','TEA COFFEE COCOA LATTE MOCHA CIDER CHAI ESPRESSO BROTH TODDY CAPPUCCINO MATCHA AMERICANO CARAMEL STEAMER'),
+ th('Cheese board','CHEDDAR BRIE GOUDA FETA SWISS EDAM CAMEMBERT GRUYERE PARMESAN RICOTTA MOZZARELLA PROVOLONE COLBY HAVARTI STILTON')]},
+{id:'canopy',name:'Emerald Canopy',style:'hills',deco:'palms',jungle:1,sky:['#8fdcb0','#eafff0'],land:['#5fbf86','#2f9a63','#17744a'],sun:'#fff6b8',ac:'#16804f',themes:[
+ th('Jungle animals','TIGER JAGUAR MONKEY GORILLA SLOTH TOUCAN PARROT PANTHER TAPIR LEMUR ORANGUTAN GIBBON OCELOT MACAW ANACONDA'),
+ th('Rainforest','CANOPY VINE FERN ORCHID LIANA MOSS RIVER MIST BAMBOO PALM BROMELIAD LEAF ROOT HUMID JUNGLE'),
+ th('Insects','ANT BEE BEETLE MOTH BUTTERFLY CRICKET LADYBUG HORNET WASP FLEA CICADA FIREFLY TERMITE MANTIS DRAGONFLY'),
+ th('Music','GUITAR PIANO DRUM FLUTE VIOLIN TRUMPET HARP CELLO BANJO CLARINET OBOE TUBA UKULELE MARIMBA BONGO'),
+ th('Rivers','STREAM CREEK DELTA RAPIDS CURRENT WATERFALL LAGOON BANK BASIN TRIBUTARY ESTUARY CANAL RIPPLE SPRING POOL'),
+ th('Explorer kit','MACHETE ROPE BINOCULARS CAMERA NOTEBOOK HAMMOCK NET CANTEEN BOOTS HAT COMPASS MAP TORCH JOURNAL KNIFE')]},
+{id:'canyon',name:'Red Rock Canyon',style:'mesa',deco:'cacti',sky:['#ff9b78','#ffe0c0'],land:['#e0784a','#c35732','#93391f'],ground:'#e9a36a',sun:'#fff0c9',ac:'#b3431f',themes:[
+ th('Rocks','GRANITE BASALT MARBLE SLATE SHALE QUARTZ FLINT LIMESTONE SANDSTONE PUMICE OBSIDIAN CHALK GNEISS FOSSIL MINERAL'),
+ th('Ranch','HORSE SADDLE LASSO CORRAL BARN HAY CATTLE SPURS BOOTS RODEO STABLE FENCE BRIDLE WAGON RANCHER'),
+ th('Road trip','CAR ROAD MAP MOTEL DINER GAS ROUTE HIGHWAY TOLL EXIT SNACKS PLAYLIST MILEAGE DETOUR SCENIC'),
+ th('Toolbox','HAMMER WRENCH DRILL SAW CHISEL PLIERS LEVEL SANDER CLAMP FILE RULER SHOVEL RAKE TROWEL MALLET'),
+ th('Night sky','STAR MOON COMET ORBIT PLANET GALAXY METEOR NEBULA ECLIPSE CRATER LUNAR ASTEROID COSMOS ZENITH SATURN'),
+ th('Wild birds','CONDOR RAVEN ROADRUNNER OWL HAWK QUAIL VULTURE EAGLE WREN FALCON KESTREL MAGPIE OSPREY SWIFT DOVE')]},
+{id:'city',name:'City Lights',style:'city',deco:'',sky:['#2e6383','#f6b38c'],land:['#4c7a86','#223a4c'],ground:'#1c2d38',win:'#ffd98a',sun:'#ffd1a1',ac:'#c95a24',themes:[
+ th('Getting around','BUS TRAIN TAXI SUBWAY TRAM BICYCLE SCOOTER FERRY TRUCK VAN METRO TROLLEY AIRPLANE HELICOPTER SKATES'),
+ th('Jobs','DOCTOR TEACHER CHEF PILOT NURSE LAWYER BAKER FARMER PLUMBER ARTIST DENTIST WRITER BARBER JUDGE ENGINEER'),
+ th('Kitchen','SPOON FORK KNIFE PLATE BOWL OVEN WHISK LADLE KETTLE TOASTER BLENDER SKILLET PAN COLANDER SPATULA'),
+ th('Landmarks','TOWER BRIDGE MUSEUM LIBRARY STADIUM THEATER HOTEL CASTLE PALACE HOSPITAL SCHOOL OFFICE ARENA FACTORY FOUNTAIN'),
+ th('Shopping','CART RECEIPT SALE BRAND COUPON CASHIER WALLET MALL BAG PRICE BOUTIQUE DISCOUNT CHECKOUT AISLE REFUND'),
+ th('Desserts','CAKE PIE COOKIE DONUT GELATO PUDDING BROWNIE FUDGE CUPCAKE TART CANDY SUNDAE MOUSSE TRUFFLE ECLAIR')]},
+{id:'highlands',name:'Misty Highlands',style:'hills',deco:'stones',castle:1,mist:1,sky:['#b4c3d4','#eef2f6'],land:['#a99bbf','#7c6e9c','#544a73'],sun:'#ffffff',ac:'#5f5192',themes:[
+ th('Castles','MOAT TOWER KEEP GATE KNIGHT ARMOR SHIELD SWORD BANNER THRONE DUNGEON TURRET RAMPART DRAWBRIDGE CROWN'),
+ th('Legends','DRAGON GIANT FAIRY TROLL WIZARD UNICORN GRIFFIN PHOENIX ELF GOBLIN SPRITE OGRE MERMAID SIREN KRAKEN'),
+ th('Wool and weaving','WOOL YARN LOOM KNIT TWEED TARTAN SPINDLE THREAD NEEDLE SCARF SWEATER FLEECE STITCH WEAVE PLAID'),
+ th('Highland land','GLEN LOCH MOOR HEATH BOG CRAG HILL FELL VALE TARN CLIFF HEATHER BRAMBLE THISTLE BRACKEN'),
+ th('Wild weather','GALE SQUALL DEW HAZE GLOOM DAMP OVERCAST TEMPEST CYCLONE MONSOON TORNADO HUMID MURKY DRIZZLE DELUGE'),
+ th('Folk music','FIDDLE BAGPIPE HARP LUTE ACCORDION DRUM WHISTLE BODHRAN MANDOLIN CONCERTINA LYRE DULCIMER FLUTE BANJO PIPES')]},
+{id:'aurora',name:'Aurora North',style:'hills',deco:'snowpines',aurora:1,night:1,sky:['#08182a','#1d4054'],land:['#cfdcea','#a9bdd2','#8299b4'],sun:'#f3f1dc',sunX:80,sunY:52,tree:'#183a3a',ac:'#1d8f6a',themes:[
+ th('Arctic animals','WALRUS SEAL PUFFIN NARWHAL ORCA CARIBOU REINDEER ERMINE LEMMING MUSKOX BELUGA HUSKY WOLVERINE PTARMIGAN HARE'),
+ th('Space','ROCKET ASTRONAUT SHUTTLE ORBIT CAPSULE LAUNCH MOON MARS GRAVITY SATELLITE STATION COMET PROBE ROVER TELESCOPE'),
+ th('Light','GLOW SHINE GLEAM SPARK FLARE BEAM HALO PRISM AURORA LASER CANDLE TORCH LANTERN SHIMMER RADIANT'),
+ th('Ice','GLACIER ICEBERG FLOE FROST SLEET ICICLE FREEZE POLAR TUNDRA CRYSTAL DRIFT CHILL FROZEN THAW SLUSH'),
+ th('Dreams','SLEEP PILLOW NIGHT DREAM BLANKET LULLABY SNORE WISH STARRY YAWN MOONLIT BEDTIME QUILT SNOOZE NAP'),
+ th('Northern life','SLED KAYAK PARKA IGLOO SNOWSHOE MUKLUK FISHING CABIN FIREWOOD STEW HERRING SAUNA FJORD SKIS LODGE')]}
+];
+const SYN='BIG:LARGE SMALL:TINY FAST:QUICK HAPPY:JOYFUL SAD:GLUM SMART:CLEVER BRAVE:BOLD SHUT:CLOSE BEGIN:START END:FINISH CALM:SERENE RICH:WEALTHY ODD:STRANGE TIRED:WEARY ANGRY:CROSS SCARED:AFRAID PRETTY:LOVELY LAUGH:GIGGLE JUMP:LEAP RUN:SPRINT TALK:SPEAK LOOK:GLANCE SHOUT:YELL GIFT:PRESENT HOUSE:HOME PATH:ROUTE HUGE:GIANT COLD:CHILLY WET:DAMP SHINY:GLOSSY EASY:SIMPLE HARD:TOUGH CHOOSE:PICK FIX:REPAIR HELP:ASSIST KIND:CARING ROCK:STONE TRIP:JOURNEY GOAL:AIM QUIET:SILENT LOUD:NOISY DIRTY:GRIMY FUNNY:COMICAL FRIEND:BUDDY SHOP:STORE AUTO:CAR STOP:HALT RAPID:SWIFT GRAB:SEIZE WEALTH:RICHES';
+const ANT='HOT:COLD UP:DOWN LIGHT:DARK OPEN:CLOSED EARLY:LATE WIN:LOSE BUY:SELL FULL:EMPTY ASLEEP:AWAKE ARRIVE:DEPART BEFORE:AFTER LOVE:HATE PUSH:PULL RICH:POOR YOUNG:OLD WIDE:NARROW SHARP:DULL ABOVE:BELOW ENTER:EXIT FRONT:BACK LOUD:QUIET TRUE:FALSE SWEET:SOUR NORTH:SOUTH EAST:WEST ACCEPT:REFUSE ALWAYS:NEVER MAXIMUM:MINIMUM ANCIENT:MODERN BRAVE:TIMID CALM:STORMY CLEAN:DIRTY DAY:NIGHT FIRST:LAST GIANT:DWARF HELLO:GOODBYE INSIDE:OUTSIDE MAJOR:MINOR NOISY:SILENT ODD:EVEN PEACE:WAR RISE:FALL SHALLOW:DEEP TALL:SHORT VICTORY:DEFEAT WILD:TAME ASK:ANSWER SUNRISE:SUNSET HEAVY:LIGHT';
+const QUOTES=[
+['Well {done} is {better} than well {said}.','Benjamin Franklin'],
+['Lost {time} is {never} {found} again.','Benjamin Franklin'],
+['{Early} to bed and early to {rise}, makes a man {healthy}, {wealthy}, and {wise}.','Benjamin Franklin'],
+['It is not {length} of {life}, but {depth} of life.','Ralph Waldo Emerson'],
+['{Trust} thyself: every {heart} vibrates to that {iron} {string}.','Ralph Waldo Emerson, Self-Reliance'],
+['In the {woods}, we {return} to {reason} and {faith}.','Ralph Waldo Emerson, Nature'],
+['{Heaven} is {under} our {feet} as well as over our {heads}.','Henry David Thoreau, Walden'],
+['I went to the {woods} because I {wished} to {live} deliberately.','Henry David Thoreau, Walden'],
+['The {journey} of a {thousand} li commences with a {single} {step}.','Laozi, translated by James Legge'],
+['To {thine} own {self} be {true}.','William Shakespeare, Hamlet'],
+["All the {world}'s a {stage}, and all the men and women merely {players}.",'William Shakespeare, As You Like It'],
+['Some are {born} great, some {achieve} greatness, and some have greatness {thrust} upon them.','William Shakespeare, Twelfth Night'],
+['The {course} of true {love} never did run {smooth}.',"William Shakespeare, A Midsummer Night's Dream"],
+['{Brevity} is the {soul} of {wit}.','William Shakespeare, Hamlet'],
+['{Slow} but {steady} {wins} the {race}.',"Aesop, translated by George Fyler Townsend"],
+['{United} we {stand}, {divided} we {fall}.','Aesop, translated by George Fyler Townsend'],
+['{Truth} is {stranger} than {fiction}.','Mark Twain, Following the Equator'],
+['A {thing} of {beauty} is a {joy} for {ever}.','John Keats, Endymion'],
+['I {wandered} {lonely} as a {cloud}.','William Wordsworth'],
+['I {travel} not to go {anywhere}, but to go. The great {affair} is to {move}.','Robert Louis Stevenson, Travels with a Donkey'],
+['{Afoot} and {light}-hearted I take to the {open} {road}.','Walt Whitman, Song of the Open Road'],
+['The {mountains} are {calling} and I {must} go.','John Muir'],
+['In every {walk} with {nature} one {receives} far more than he {seeks}.','John Muir'],
+['It was the {best} of {times}, it was the {worst} of times.','Charles Dickens, A Tale of Two Cities'],
+['Hope is the thing with {feathers} that {perches} in the {soul}.','Emily Dickinson'],
+['{Fortune} {favors} the {bold}.','Latin proverb, after Terence']
+];
+
+/* ---------- landscape scenes ---------- */
+let uid=0;
+const ridge=(r,base,amp,f)=>{const p1=r()*6,p2=r()*6,ys=[];for(let x=0;x<=400;x+=8)ys.push(base-amp*(Math.sin(x*f+p1)*.6+Math.sin(x*f*2.3+p2)*.4));return ys};
+const line=ys=>ys.map((y,i)=>(i*8)+','+y.toFixed(1)).join('L');
+const yAt=(ys,x)=>ys[Math.max(0,Math.min(ys.length-1,Math.round(x/8)))];
+const lay=(c,ys)=>`<path d="M0,240L${line(ys)}L400,240Z" fill="${c}"/><path d="M${line(ys)}" fill="none" stroke="#fff" stroke-opacity=".3" stroke-width="1.4"/>`;
+const DECO={
+ flowers:(D,x,y,k,r)=>`<circle cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" r="${(2*k).toFixed(1)}" fill="${['#fff','#ffd447','#ff86a8','#c9a0ff'][Math.floor(r()*4)]}"/>`,
+ pines:(D,x,y,k)=>`<rect x="${x-1.5*k}" y="${y-7*k}" width="${3*k}" height="${9*k}" fill="#4b3424"/><path d="M${x},${y-36*k}L${x+15*k},${y-6*k}L${x-15*k},${y-6*k}Z" fill="${D.tree}"/><path d="M${x},${y-36*k}L${x+15*k},${y-6*k}L${x},${y-6*k}Z" fill="#000" opacity=".2"/>`,
+ snowpines:(D,x,y,k)=>DECO.pines(D,x,y,k)+`<path d="M${x},${y-36*k}L${x+5*k},${y-26*k}L${x-5*k},${y-26*k}Z" fill="#fff" opacity=".9"/>`,
+ palms:(D,x,y,k)=>{const tx=x-3*k,ty=y-42*k;let s=`<path d="M${x},${y}q${5*k},${-22*k} ${-3*k},${-42*k}" stroke="#7a5a3a" stroke-width="${3.4*k}" fill="none" stroke-linecap="round"/>`;for(const a of [-160,-120,-70,-25,15])s+=`<ellipse cx="${tx+Math.cos(a*Math.PI/180)*11*k}" cy="${ty+Math.sin(a*Math.PI/180)*8*k+4*k}" rx="${13*k}" ry="${3.6*k}" transform="rotate(${a+(a<-90?180:0)} ${tx+Math.cos(a*Math.PI/180)*11*k} ${ty+Math.sin(a*Math.PI/180)*8*k+4*k})" fill="${a<-90?'#2f8a4a':'#3fa85a'}"/>`;return s},
+ cacti:(D,x,y,k)=>`<g fill="none" stroke="#4f8a4a" stroke-linecap="round"><path d="M${x},${y}v${-26*k}" stroke-width="${6*k}"/><path d="M${x-3*k},${y-12*k}h${-5*k}v${-8*k}M${x+3*k},${y-16*k}h${5*k}v${-7*k}" stroke-width="${4*k}"/></g><path d="M${x+1*k},${y}v${-26*k}" stroke="#000" stroke-opacity=".15" stroke-width="${2*k}"/>`,
+ stones:(D,x,y,k)=>`<ellipse cx="${x}" cy="${y-2*k}" rx="${6*k}" ry="${3.5*k}" fill="#8f8aa0"/><ellipse cx="${x-1.5*k}" cy="${y-3.5*k}" rx="${3*k}" ry="${1.4*k}" fill="#fff" opacity=".35"/>`
+};
+function scene(D){
+ const r=rng(hs(D.id)),g='sk'+(uid++),L=D.land,sx=D.sunX||300,sy=D.sunY||64,lays=[];
+ let s=`<svg viewBox="0 0 400 240" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><defs><linearGradient id="${g}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${D.sky[0]}"/><stop offset="1" stop-color="${D.sky[1]}"/></linearGradient></defs><rect width="400" height="240" fill="url(#${g})"/>`;
+ if(D.night)for(let i=0;i<50;i++)s+=`<circle cx="${(r()*400).toFixed(0)}" cy="${(r()*130).toFixed(0)}" r="${(r()*1.3+.4).toFixed(1)}" fill="#fff" opacity="${(r()*.6+.3).toFixed(2)}"/>`;
+ if(D.aurora)['#5ef2a8','#46d6c6','#a6f57a'].forEach((c,i)=>{s+=`<path d="M${line(ridge(r,46+i*16,16,.012))}" fill="none" stroke="${c}" stroke-width="${18-i*5}" stroke-linecap="round" opacity="${(.42-i*.1).toFixed(2)}"/>`});
+ s+=`<circle cx="${sx}" cy="${sy}" r="44" fill="#fff" opacity="${D.night?.12:.3}"/><circle cx="${sx}" cy="${sy}" r="25" fill="${D.sun}"/>`;
+ if(D.style==='hills'||D.style==='dunes'){const f=D.style==='dunes'?.008:.014;L.forEach((c,i)=>{const ys=ridge(r,130+i*34,D.style==='dunes'?24-i*4:18-i*3,f*(1+i*.3));lays.push(ys);s+=lay(c,ys)})}
+ if(D.style==='peaks')L.forEach((c,i)=>{const base=168+i*24;let x=-30,d=`M-30,240L-30,${base}`,caps='';while(x<430){const w=60+r()*70,h=64+r()*56-i*16;d+=`L${x+w/2},${base-h}L${x+w},${base}`;if(i<2)caps+=`<path d="M${x+w/2},${base-h}L${x+w/2+w*.17},${base-h+h*.34}L${x+w/2+w*.05},${base-h+h*.26}L${x+w/2-w*.06},${base-h+h*.36}L${x+w/2-w*.17},${base-h+h*.34}Z" fill="#fff" opacity=".92"/>`;x+=w*.78}s+=`<path d="${d}L430,240Z" fill="${c}"/>${caps}`});
+ if(D.style==='mesa')L.forEach((c,i)=>{const base=168+i*26;let x=-40,d=`M-40,240L-40,${base}`;while(x<440){const w=60+r()*90,h=34+r()*52-i*8,sl=10+r()*12;d+=`L${x},${base}L${x+sl},${base-h}L${x+w-sl},${base-h}L${x+w},${base}`;x+=w+r()*30}s+=`<path d="${d}L440,${base}L440,240Z" fill="${c}"/><path d="${d}" fill="none" stroke="#fff" stroke-opacity=".22" stroke-width="1.4"/>`});
+ if(D.style==='coast'){s+=`<path d="M20,154Q120,${84+r()*12} 236,154Z" fill="${L[0]}"/><path d="M60,154Q124,${120+r()*8} 190,154Z" fill="#000" opacity=".12"/><rect y="152" width="400" height="88" fill="${L[1]}"/><rect y="152" width="400" height="2" fill="#fff" opacity=".45"/>`;for(let i=0;i<16;i++){const x=r()*380,y=160+r()*44;s+=`<path d="M${x.toFixed(0)},${y.toFixed(0)}q6,-4 12,0" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="1.6" stroke-linecap="round"/>`}}
+ if(D.style==='city'){s+=lay(L[0],ridge(r,150,14,.012));let x=-4;while(x<404){const w=22+r()*30,h=40+r()*86,y=206-h;s+=`<rect x="${x.toFixed(0)}" y="${y.toFixed(0)}" width="${w.toFixed(0)}" height="${(h+40).toFixed(0)}" fill="${L[1]}"/><rect x="${(x+w-4).toFixed(0)}" y="${y.toFixed(0)}" width="4" height="${(h+40).toFixed(0)}" fill="#000" opacity=".2"/>`;for(let wy=y+8;wy<198;wy+=11)for(let wx=x+5;wx<x+w-7;wx+=8)if(r()<.42)s+=`<rect x="${wx.toFixed(0)}" y="${wy.toFixed(0)}" width="4" height="5" fill="${D.win}"/>`;x+=w+2}}
+ if(D.castle&&lays[1]){const cx=282,cy=yAt(lays[1],cx)+4,c='#3e3560';s+=`<path d="M${cx-18},${cy}v-30h5v-5h5v5h6v-5h5v5h5v30Z" fill="${c}"/><path d="M${cx+4},${cy}v-48h4v-5h4v5h4v48Z" fill="${c}"/><rect x="${cx+9}" y="${cy-38}" width="3" height="6" fill="#ffd98a"/>`}
+ if(D.mist)s+=`<rect y="146" width="400" height="26" fill="#fff" opacity=".28"/>`;
+ let near=lays[lays.length-1];
+ if(D.ground){near=ridge(r,216,5,.01);s+=lay(D.ground,near)}
+ if(near&&DECO[D.deco]){const N=D.deco==='flowers'?40:D.deco==='stones'?9:7;for(let i=0;i<N;i++){const x=10+r()*380,y=yAt(near,x)+2+(D.deco==='flowers'?r()*24:r()*6),k=.75+r()*.55;s+=DECO[D.deco](D,x,y,k,r)}}
+ if(D.jungle)s+=`<ellipse cx="18" cy="236" rx="64" ry="17" transform="rotate(-32 18 236)" fill="#0f5a36"/><ellipse cx="386" cy="232" rx="60" ry="16" transform="rotate(30 386 232)" fill="#0f5a36"/><ellipse cx="370" cy="244" rx="44" ry="12" transform="rotate(-12 370 244)" fill="#1a7a49"/>`;
+ return s+`<rect class="veil" width="400" height="240"/></svg>`;
+}
+
+/* ---------- puzzle engine ---------- */
+const DIR={E:[1,0],S:[0,1],SE:[1,1],NE:[1,-1],W:[-1,0],N:[0,-1],NW:[-1,-1],SW:[-1,1]};
+const DSET=['E S','E S SE','E S SE NE','E S SE NE W','E S SE NE W N','E S SE NE W N NW SW'].map(s=>s.split(' ').map(k=>DIR[k]));
+const dirsFor=d=>DSET[Math.min(5,d)];
+const SIZES=[7,7,8,8,9,9,10,10,10,10];
+const TYPES=['classic','classic','classic','hidden','synonym','classic','classic','hidden','opposite','summit'];
+const MARK={hidden:'?',synonym:'=',opposite:'≠',summit:'▲'};
+const TMAP={0:0,1:1,2:2,3:3,5:4,6:5,7:1};
+const FILL='EEEEEEEEEEEAAAAAAAARRRRRRRIIIIIIIOOOOOOOTTTTTTTNNNNNNSSSSSSLLLLLCCCCUUUDDDPPPMMMHHHGGBBFFYYWKVXZJQ';
+const PAL=['#ff8a5b','#3fb8ff','#ffcf33','#5fcf7a','#b98bff','#ff6fa5','#36cdbb','#a3e048','#ffa94d','#6e9bff'];
+const pick=(pool,count,n)=>{const out=[];for(const w of pool){if(w.length>n||w.length<3||out.some(o=>o.includes(w)||w.includes(o)))continue;out.push(w);if(out.length>=count)break}return out};
+const pickPairs=(src,count,n,r)=>{const out=[];for(const p of shuf(src.split(' ').map(s=>s.split(':')),r)){const a=p[1];if(a.length>n||out.some(o=>o[1].includes(a)||a.includes(o[1])||o[0]===p[0]||o[0]===a||o[1]===p[0]))continue;out.push(p);if(out.length>=count)break}return out};
+function levelInfo(k){
+ const lap=Math.floor(k/100),d=Math.floor(k/10)%10,l=k%10,D=DESTS[d],type=TYPES[l],diff=lap?9:d,r=rng(k*7919+17);
+ const n=Math.min(11,SIZES[diff]+(type==='summit'?1:0)),count=Math.min(12,5+Math.floor(diff/2)+(l>=5?1:0)+(type==='summit'?2:0)+Math.min(lap,2));
+ let words,clues=null,title;
+ if(type==='synonym'||type==='opposite'){const pr=pickPairs(type==='synonym'?SYN:ANT,count,n,r);words=pr.map(p=>p[1]);clues=pr.map(p=>p[0]);title=type==='synonym'?'Same meaning':'Opposites'}
+ else if(type==='summit'){words=pick(shuf(D.themes.flatMap(t=>t.w),r),count,n);title=D.name+' summit'}
+ else{const ti=TMAP[l],T=D.themes[ti];let pool=shuf(T.w,rng(hs(D.id+ti)));if(l===7)pool.reverse();if(lap)pool=shuf(pool,r);words=pick(pool,count,n);title=T.n}
+ return {k,lap,d,l,D,type,n,words,clues,title,dirs:dirsFor(diff),seed:k*7919+17};
+}
+function build(words,n,dirs,r){
+ let best=null;
+ for(let a=0;a<40;a++){
+  const g=Array(n*n).fill(''),placed=[];
+  for(const w of [...words].sort((x,y)=>y.length-x.length)){
+   for(let t=0;t<300;t++){
+    const [dx,dy]=dirs[Math.floor(r()*dirs.length)],x=Math.floor(r()*n),y=Math.floor(r()*n),ex=x+dx*(w.length-1),ey=y+dy*(w.length-1);
+    if(ex<0||ey<0||ex>=n||ey>=n)continue;
+    let fit=true,over=0;
+    for(let i=0;i<w.length;i++){const c=g[(y+dy*i)*n+x+dx*i];if(c){if(c!==w[i]){fit=false;break}over++}}
+    if(!fit||over>=w.length-1)continue;
+    for(let i=0;i<w.length;i++)g[(y+dy*i)*n+x+dx*i]=w[i];
+    placed.push({w,x,y,dx,dy});break;
+   }
+  }
+  if(!best||placed.length>best.placed.length)best={g,placed};
+  if(placed.length===words.length)break;
+ }
+ const g=best.g;for(let i=0;i<g.length;i++)if(!g[i])g[i]=FILL[Math.floor(r()*FILL.length)];
+ return best;
+}
+const endOf=p=>[p.x+p.dx*(p.w.length-1),p.y+p.dy*(p.w.length-1)];
+
+/* ---------- state + sync ---------- */
+const DEF={coins:150,lv:0,words:0,hints:0,best:0,snd:true,av:0,t:0,daily:{last:'',streak:0,count:0}};
+const norm=o=>{const s=Object.assign({},DEF,o||{});s.daily=Object.assign({},DEF.daily,(o&&o.daily)||{});return s};
+let S=norm(),G=null,cloud=null,pushing=false,again=false,pt=0;
+function loadLocal(){try{return JSON.parse(localStorage.getItem('wanderword')||'null')}catch(e){return null}}
+function save(){S.t=Date.now();try{localStorage.setItem('wanderword',JSON.stringify(S))}catch(e){}clearTimeout(pt);pt=setTimeout(push,1200)}
+async function push(){if(!cloud)return;if(pushing){again=true;return}pushing=true;try{await cloud.set(JSON.parse(JSON.stringify(S)))}catch(e){if(e&&(e.code==='invalid_argument'||e.code==='revoked'))cloud=null}pushing=false;if(again){again=false;push()}}
+async function initCloud(){
+ try{
+  const C=window.claude;if(!C||!C.use)return;
+  const [db,user]=await Promise.all([C.use('db'),C.use('user')]);if(!db||!user)return;
+  const id=await user.id();if(!id)return;
+  const ref=db.doc('data/users/'+id+'/progress'),snap=await ref.get(),rem=snap.exists?snap.data():null;
+  cloud=ref;
+  if(rem&&typeof rem.lv==='number'){
+   const newer=(rem.t||0)>(S.t||0),m=norm(JSON.parse(JSON.stringify(newer?rem:S)));
+   m.lv=Math.max(rem.lv,S.lv);m.words=Math.max(rem.words||0,S.words);m.best=Math.max(rem.best||0,S.best);m.hints=Math.max(rem.hints||0,S.hints);
+   const changed=JSON.stringify(m)!==JSON.stringify(S);S=m;
+   try{localStorage.setItem('wanderword',JSON.stringify(S))}catch(e){}
+   if(changed&&!G)refresh();
+   if(JSON.stringify(rem)!==JSON.stringify(S))push();
+  }else push();
+  $('#syncLine').textContent='Progress syncs across your devices';
+ }catch(e){}
+}
+
+/* ---------- helpers ---------- */
+let actx=null;
+function tone(fs,d=.09){if(!S.snd)return;try{actx=actx||new(window.AudioContext||window.webkitAudioContext)();const t0=actx.currentTime;fs.forEach((f,i)=>{const o=actx.createOscillator(),g=actx.createGain(),t=t0+i*d;o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.11,t+.012);g.gain.exponentialRampToValueAtTime(.001,t+d*1.8);o.connect(g).connect(actx.destination);o.start(t);o.stop(t+d*2)})}catch(e){}}
+let tt=0;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2600)}
+const dk=d=>`${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}`;
+const todayKey=()=>dk(new Date()),yKey=()=>{const d=new Date();d.setDate(d.getDate()-1);return dk(d)};
+const dayNum=()=>{const d=new Date();return Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5)};
+const curDest=()=>DESTS[Math.floor(S.lv/10)%10];
+function setAccent(D){document.documentElement.style.setProperty('--ac',D.ac);const m=document.querySelector('meta[name=theme-color]');if(m)m.content=D.ac}
+const renderCoins=()=>$$('.coins b').forEach(b=>b.textContent=S.coins);
+const plural=(n,w)=>`${n} ${w}${n===1?'':'s'}`;
+
+/* ---------- screens ---------- */
+function stopTimer(){if(G&&G.tick){clearInterval(G.tick);G.tick=null}}
+function show(id){
+ stopTimer();if(id!=='game')G=null;
+ for(const s of $$('.screen'))s.hidden=s.id!==id;
+ if(id==='home')renderHome();if(id==='map')renderMap();if(id==='prof')renderProf();
+ renderCoins();
+}
+function refresh(){const v=$$('.screen').find(s=>!s.hidden);if(v&&v.id!=='game')show(v.id)}
+function renderHome(){
+ const I=levelInfo(S.lv),D=I.D,nx=DESTS[(I.d+1)%10];setAccent(D);
+ $('#hScene').innerHTML=scene(D);$('#hAv').innerHTML=scene(DESTS[S.av]);
+ $('#hDest').textContent=I.lap?`${D.name}, lap ${I.lap+1}`:D.name;
+ $('#hBar').style.width=(I.l*10)+'%';
+ $('#hLvl').textContent=`Level ${S.lv+1}: ${I.title}`;
+ $('#hStep').textContent=`${10-I.l} to ${nx.name}`;
+ $('#playBtn').textContent=`Play level ${S.lv+1}`;
+ const dn=S.daily.last===todayKey();
+ $('#mDaily').textContent=dn?`Solved today. Streak ${S.daily.streak}`:`New quote ready${S.daily.streak&&S.daily.last===yKey()?`. Streak ${S.daily.streak}`:''}`;
+ $('#mRush').textContent=S.best?`Best: ${plural(S.best,'word')} in 90s`:'90 seconds on the clock';
+ $('#mMap').textContent=`${Math.min(10,Math.floor(S.lv/10)+1)} of 10 places reached`;
+}
+function renderMap(){
+ setAccent(curDest());
+ $('#mapList').innerHTML=DESTS.map((D,d)=>{
+  const st=d*10,reach=S.lv>=st,done=Math.max(0,Math.min(10,S.lv-st));
+  return `<li class="dest${reach?'':' lock'}" style="--ac:${D.ac}"><div class="thumb sc">${scene(D)}</div><div class="dinfo"><h3>${D.name}</h3><span>${reach?(done===10?'All 10 cleared':`${done} of 10 cleared`):`Clear ${DESTS[d-1].name} to travel here`}</span></div><div class="lvls">${TYPES.map((ty,l)=>{const k=st+l,ok=k<=S.lv;return `<button class="lv${k<S.lv?' done':''}${k===S.lv?' cur':''}" data-k="${k}"${ok?'':' disabled'} aria-label="Level ${k+1}">${l+1}${MARK[ty]?`<small>${MARK[ty]}</small>`:''}</button>`}).join('')}</div></li>`;
+ }).join('')+(S.lv>=100?`<li class="dest beyond"><h3 class="h4">Beyond the map</h3><p>Lap ${Math.floor(S.lv/100)+1}: every place again with the hardest boards and more words.</p><button class="btn" style="width:100%" data-k="${S.lv}">Play level ${S.lv+1}</button></li>`:'');
+}
+function renderProf(){
+ setAccent(curDest());
+ $('#pAv').innerHTML=scene(DESTS[S.av]);
+ $('#pLine').textContent=`${curDest().name} · level ${S.lv+1}`;
+ const st=[['Levels cleared',S.lv],['Words found',S.words],['Hints used',S.hints],['Rush best',S.best],['Quote streak',S.daily.last===todayKey()||S.daily.last===yKey()?S.daily.streak:0],['Quotes solved',S.daily.count]];
+ $('#pStats').innerHTML=st.map(([l,v])=>`<div class="stat"><b>${v}</b><span>${l}</span></div>`).join('');
+ $('#pBadges').innerHTML=DESTS.map((D,d)=>{const ok=S.lv>=d*10;return `<button class="badge${S.av===d?' sel':''}" data-av="${d}"${ok?'':' disabled'} aria-label="${D.name} postcard"><span class="bc sc">${scene(D)}</span>${ok?D.name:'Not yet'}</button>`}).join('');
+ const b=$('#sndBtn');b.setAttribute('aria-pressed',S.snd);b.textContent=S.snd?'On':'Off';
+ const rb=$('#resetBtn');rb.classList.remove('warn');rb.textContent='Reset';
+}
+
+/* ---------- game ---------- */
+const board=$('#board'),inner=$('#inner'),cellsEl=$('#cells'),svg=$('#svg');
+function mkTargets(words,placed,clues){return words.map((w,i)=>({w,clue:clues?clues[i]:'',p:placed.find(p=>p.w===w)})).filter(t=>t.p)}
+function openGame(){const gm=$('#game');gm.dataset.mode=G.mode;gm.dataset.type=G.type;const D=G.I?G.I.D:curDest();$('#gPost').innerHTML=scene(D)+`<span>${G.I?`${D.name} · ${G.I.l+1} of 10`:D.name}</span>`;for(const s of $$('.screen'))s.hidden=s.id!=='game';renderCoins();anchor=null;drag=null;renderBoard();renderWords();idle()}
+function playLevel(k,from){
+ const I=levelInfo(k),b=build(I.words,I.n,I.dirs,rng(I.seed+1));
+ stopTimer();setAccent(I.D);
+ G={mode:'level',I,type:I.type,n:I.n,g:b.g,T:mkTargets(I.words,b.placed,I.clues),from,hints:0,fc:0};
+ $('#gTitle').textContent=I.title;$('#gSub').textContent=(I.lap?`Lap ${I.lap+1} · `:'')+`${I.D.name} · level ${k+1}`+({hidden:' · hidden words',summit:' · summit'}[I.type]||'');
+ $('#gTop').hidden=true;$('#tools').hidden=false;openGame();
+}
+function startDaily(){
+ const day=dayNum(),q=QUOTES[day%QUOTES.length],ws=[...new Set([...q[0].matchAll(/\{([A-Za-z]+)\}/g)].map(m=>m[1].toUpperCase()))];
+ const n=Math.max(8,...ws.map(w=>w.length)),b=build(ws,n,dirsFor(3),rng(day*31+7));
+ stopTimer();setAccent(curDest());
+ G={mode:'daily',type:'classic',n,g:b.g,T:mkTargets(ws,b.placed),q,from:'home',hints:0,fc:0};
+ if(S.daily.last===todayKey()){for(const t of G.T){t.found=true;t.line=[[t.p.x,t.p.y],endOf(t.p)];t.color=PAL[G.fc++%PAL.length]}G.over=true}
+ $('#gTitle').textContent='Daily quote';$('#gSub').textContent=new Date().toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'});
+ $('#gTop').hidden=false;$('#tools').hidden=!!G.over;openGame();renderQuote();
+}
+function renderQuote(){
+ const m={};for(const t of G.T)m[t.w]=t;
+ $('#gTop').innerHTML=`<div class="quote"><p>${quoteHTML(m)}</p><cite>${esc(G.q[1])}</cite></div>`;
+}
+function quoteHTML(m){return esc(G.q[0]).replace(/\{([A-Za-z]+)\}/g,(x,w)=>{const t=m[w.toUpperCase()];if(!t||t.found)return t?`<b style="--c:${t.color}">${w}</b>`:w;return `<span class="blank" style="--len:${w.length}">${t.lit?w[0]:''}</span>`})}
+function startRush(){
+ stopTimer();setAccent(curDest());
+ G={mode:'rush',type:'classic',score:0,time:90,from:'home',hints:0,fc:0};
+ $('#gTitle').textContent='Word rush';$('#gTop').hidden=false;$('#tools').hidden=true;
+ $('#gTop').innerHTML=`<div class="rush"><div class="tb"><i id="tFill"></i></div><b id="tLeft">90s</b><span id="tScore">0 words</span></div>`;
+ newRush();openGame();rushUI();
+ G.tick=setInterval(()=>{if(!G||G.mode!=='rush')return;G.time-=.1;if(G.time<=0){G.time=0;rushUI();endRush();return}rushUI()},100);
+}
+function newRush(){
+ const r=rng(Date.now()^(G.score*977)),D=DESTS[Math.floor(r()*10)],T=D.themes[Math.floor(r()*6)],words=pick(shuf(T.w,r),7,8),b=build(words,8,dirsFor(4),r);
+ Object.assign(G,{n:8,g:b.g,T:mkTargets(words,b.placed),fc:0});$('#gSub').textContent=`Theme: ${T.n}`;
+}
+function rushUI(){const f=$('#tFill');if(!f)return;f.style.width=Math.min(100,G.time/90*100)+'%';$('#tLeft').textContent=Math.ceil(G.time)+'s';$('#tScore').textContent=plural(G.score,'word')}
+function renderBoard(){
+ const n=G.n;board.style.setProperty('--n',n);svg.setAttribute('viewBox',`0 0 ${n} ${n}`);
+ cellsEl.innerHTML=G.g.map((c,i)=>`<div class="c" data-i="${i}">${c}</div>`).join('');
+ drawCaps();drawSel([]);marks();
+}
+function drawCaps(){
+ $('#caps').innerHTML=G.T.filter(t=>t.found).map(t=>{const [a,b]=t.line,s=`<line class="cap${t.fresh?' fresh':''}" x1="${a[0]+.5}" y1="${a[1]+.5}" x2="${b[0]+.5}" y2="${b[1]+.5}" stroke="${t.color}"/>`;t.fresh=false;return s}).join('');
+}
+function drawSel(p){$('#selg').innerHTML=p.length?`<line class="selln" x1="${p[0][0]+.5}" y1="${p[0][1]+.5}" x2="${p[p.length-1][0]+.5}" y2="${p[p.length-1][1]+.5}"/>`:''}
+function marks(){
+ const lit=new Set(G.T.filter(t=>t.lit&&!t.found).map(t=>t.p.y*G.n+t.p.x)),an=anchor?anchor[1]*G.n+anchor[0]:-1;
+ cellsEl.querySelectorAll('.c').forEach((c,i)=>{c.classList.toggle('glow',lit.has(i));c.classList.toggle('anc',i===an)});
+}
+function renderWords(){
+ const W=$('#words');W.hidden=G.mode==='daily';if(W.hidden)return;
+ W.innerHTML=G.T.map(t=>{
+  const st=t.found?` style="--c:${t.color}"`:'',cls='w'+(t.found?' f':''),slots='<span class="sl">'+[...t.w].map((ch,i)=>`<i>${t.found||(t.lit&&i===0)?ch:'&nbsp;'}</i>`).join('')+'</span>';
+  if(G.type==='hidden')return `<li class="${cls}"${st} aria-label="${t.found?t.w:t.w.length+' letters'}">${t.found?t.w:slots}</li>`;
+  if(G.type==='synonym'||G.type==='opposite')return `<li class="${cls}"${st}><b>${t.clue}</b><span class="ar">${G.type==='synonym'?'=':'≠'}</span>${t.found?t.w:slots}</li>`;
+  return `<li class="${cls}"${st}>${t.w}</li>`;
+ }).join('');
+}
+function idleText(){
+ if(!G)return'';const left=G.T.filter(t=>!t.found).length;
+ if(G.mode==='rush')return 'Each word found adds 3 seconds';
+ if(G.mode==='daily')return G.over?'Solved today. A new quote arrives tomorrow.':`Find the missing words: ${G.T.length-left} of ${G.T.length}`;
+ return ({hidden:'Hidden words',synonym:'Find a synonym for each clue',opposite:"Find each clue's opposite"}[G.type]||(G.I.k<3?'Swipe a word, or tap its first and last letter':'Swipe across the words'))+` · ${left} left`;
+}
+let bt=0;
+function bub(txt,cls){clearTimeout(bt);const b=$('#bub');b.className='bub'+(cls?' '+cls:'');if(cls){b.innerHTML='';const s=document.createElement('span');s.textContent=txt;b.appendChild(s)}else b.textContent=txt}
+const idle=()=>bub(idleText());
+
+/* input */
+let drag=null,anchor=null;
+const V8=[[1,0],[1,1],[0,1],[-1,1],[-1,0],[-1,-1],[0,-1],[1,-1]];
+function fpos(e){const b=inner.getBoundingClientRect();return [(e.clientX-b.left)/b.width*G.n,(e.clientY-b.top)/b.height*G.n]}
+function cellAt(e){const f=fpos(e),n=G.n;return [Math.max(0,Math.min(n-1,Math.floor(f[0]))),Math.max(0,Math.min(n-1,Math.floor(f[1])))]}
+function pathFrom(a,f){
+ const dx=f[0]-(a[0]+.5),dy=f[1]-(a[1]+.5);if(Math.hypot(dx,dy)<.55)return [a];
+ const v=V8[(Math.round(Math.atan2(dy,dx)/(Math.PI/4))+8)%8];let len=Math.round((dx*v[0]+dy*v[1])/(v[0]**2+v[1]**2));
+ while(len>0){const ex=a[0]+v[0]*len,ey=a[1]+v[1]*len;if(ex>=0&&ey>=0&&ex<G.n&&ey<G.n)break;len--}
+ const p=[];for(let i=0;i<=Math.max(0,len);i++)p.push([a[0]+v[0]*i,a[1]+v[1]*i]);return p;
+}
+function linePath(a,b){const dx=b[0]-a[0],dy=b[1]-a[1];if(!(dx===0||dy===0||Math.abs(dx)===Math.abs(dy)))return null;const L=Math.max(Math.abs(dx),Math.abs(dy)),p=[];for(let i=0;i<=L;i++)p.push([a[0]+Math.sign(dx)*i,a[1]+Math.sign(dy)*i]);return p}
+const word=p=>p.map(([x,y])=>G.g[y*G.n+x]).join('');
+function showSel(p){drawSel(p.length>1?p:[]);if(p.length)bub(word(p),'live');else idle();marks()}
+board.addEventListener('pointerdown',e=>{
+ if(!G||G.over)return;e.preventDefault();
+ const c=cellAt(e);
+ if(anchor&&(c[0]!==anchor[0]||c[1]!==anchor[1])){const p=linePath(anchor,c);anchor=null;if(p){submit(p);return}}
+ anchor=null;drag={a:c,p:[c],moved:false};
+ try{board.setPointerCapture(e.pointerId)}catch(_){}
+ showSel(drag.p);
+});
+board.addEventListener('pointermove',e=>{if(!drag||!G)return;const p=pathFrom(drag.a,fpos(e));if(p.length>1)drag.moved=true;const a=drag.p[drag.p.length-1],b=p[p.length-1];if(p.length!==drag.p.length||a[0]!==b[0]||a[1]!==b[1]){drag.p=p;showSel(p)}});
+board.addEventListener('pointerup',()=>{if(!drag)return;const d=drag;drag=null;if(d.p.length===1&&!d.moved){anchor=d.a;drawSel([]);bub(G.g[d.a[1]*G.n+d.a[0]]+' … tap the last letter','live');marks();return}submit(d.p)});
+board.addEventListener('pointercancel',()=>{drag=null;showSel([])});
+function submit(p){
+ drawSel([]);marks();if(!G||p.length<2){idle();return}
+ const s=word(p),r=[...s].reverse().join(''),t=G.T.find(t=>!t.found&&(t.w===s||t.w===r));
+ if(t){found(t,[p[0],p[p.length-1]]);bub(t.w,'ok');bt=setTimeout(idle,900)}
+ else{const dup=G.T.find(t=>t.found&&(t.w===s||t.w===r));bub(dup?s+' · already found':s,'no');bt=setTimeout(idle,800)}
+}
+function found(t,line,byHint){
+ t.found=true;t.line=line;t.color=PAL[G.fc++%PAL.length];t.fresh=true;
+ if(!byHint)S.words++;
+ drawCaps();marks();renderWords();if(G.mode==='daily')renderQuote();
+ tone([660,880]);try{navigator.vibrate&&navigator.vibrate(12)}catch(e){}
+ if(G.mode==='rush'){G.score++;G.time=Math.min(G.time+3,99);rushUI()}
+ save();
+ if(G.T.every(t=>t.found)){
+  if(G.mode==='rush'){setTimeout(()=>{if(G&&G.mode==='rush'&&!G.over){G.time+=5;newRush();renderBoard();renderWords();idle();toast('Board cleared · +5 seconds')}},450)}
+  else{G.over=true;setTimeout(G.mode==='daily'?finishDaily:finishLevel,550)}
+ }
+}
+function hint(kind){
+ if(!G||G.over||G.mode==='rush')return;
+ const left=G.T.filter(t=>!t.found);if(!left.length)return;
+ const cost=kind==='lamp'?25:75;
+ if(S.coins<cost){toast(`You need ${cost} coins. Clear levels or the daily quote to earn more.`);return}
+ let t;
+ if(kind==='lamp'){const c=left.filter(t=>!t.lit);if(!c.length){toast('Every word already shows its first letter.');return}t=c[Math.floor(Math.random()*c.length)];t.lit=true}
+ else t=left[Math.floor(Math.random()*left.length)];
+ S.coins-=cost;S.hints++;G.hints++;renderCoins();save();
+ if(kind==='lamp'){marks();renderWords();if(G.mode==='daily')renderQuote();tone([520])}
+ else found(t,[[t.p.x,t.p.y],endOf(t.p)],true);
+}
+$('#hLamp').onclick=()=>hint('lamp');$('#hComp').onclick=()=>hint('comp');
+
+/* finishes */
+function modal(h){$('#sheet').innerHTML=h;$('#modal').hidden=false;const b=$('#sheet .btn');if(b)b.focus()}
+function finishLevel(){
+ const I=G.I,isNew=I.k===S.lv,reward=isNew?10+G.T.length*2+(G.hints?0:10):5;
+ S.coins+=reward;if(isNew)S.lv++;save();renderCoins();tone([523,659,784,1047],.11);
+ const nx=DESTS[(I.d+1)%10],arrived=isNew&&I.l===9;
+ if(arrived){setAccent(nx);modal(`<div class="msc sc">${scene(nx)}</div><div class="mc"><h2>You've reached ${nx.name}</h2><p>+${reward} coins. ${I.d===9?`Lap ${I.lap+2} starts here with the hardest boards.`:'Its postcard badge is now in your profile.'}</p><div class="btns"><button class="btn" data-act="next">Explore ${nx.name}</button><button class="btn ghost" data-act="map">Journey map</button></div></div>`);return}
+ const step=I.l+1;
+ modal(`<div class="msc sc">${scene(I.D)}</div><div class="mc"><h2>Level ${I.k+1} cleared</h2><p>+${reward} coins${isNew&&!G.hints?', including the no-hint bonus':''}</p><div class="trip"><span>${I.D.name}</span><div class="prog"><i style="width:${step*10}%"></i></div><span>${step}/10</span></div><p>${10-step} more to ${nx.name}</p><div class="btns"><button class="btn" data-act="next">${isNew?'Next level':'Continue journey'}</button><button class="btn ghost" data-act="home">Home</button></div></div>`);
+}
+function finishDaily(){
+ const t=todayKey();let first=false;
+ if(S.daily.last!==t){first=true;S.coins+=50;S.daily.streak=S.daily.last===yKey()?S.daily.streak+1:1;S.daily.last=t;S.daily.count++;save();renderCoins()}
+ tone([523,659,784,1047],.11);const m={};for(const x of G.T)m[x.w]=x;
+ modal(`<div class="mc"><h2>Quote complete</h2><p class="mq">${quoteHTML(m)}</p><p>${esc(G.q[1])}</p><p>${first?`+50 coins · ${plural(S.daily.streak,'day')} in a row`:'Already solved today'}</p><div class="btns"><button class="btn" data-act="home">Done</button></div></div>`);
+}
+function endRush(){
+ stopTimer();G.over=true;drag=null;showSel([]);
+ const sc=G.score,nb=sc>S.best,earn=sc*2;S.coins+=earn;if(nb)S.best=sc;save();renderCoins();tone(nb?[523,659,784,1047]:[440,330],.12);
+ modal(`<div class="mc"><h2>Time's up</h2><div class="big">${sc}</div><p>${plural(sc,'word')} found · +${earn} coins</p><p>${nb?'New personal best!':`Your best is ${S.best}`}</p><div class="btns"><button class="btn" data-act="rush">Play again</button><button class="btn ghost" data-act="home">Home</button></div></div>`);
+}
+$('#sheet').addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act,from=G&&G.from;$('#modal').hidden=true;
+ if(a==='next')playLevel(S.lv,from||'home');else if(a==='rush')startRush();else show(a==='map'?'map':'home')});
+
+/* navigation */
+$('#playBtn').onclick=()=>playLevel(S.lv,'home');
+$$('.mode').forEach(b=>b.onclick=()=>{const g=b.dataset.go;if(g==='daily')startDaily();else if(g==='rush')startRush();else show('map')});
+$('#hAv').onclick=()=>show('prof');
+$$('[data-back]').forEach(b=>b.onclick=()=>show('home'));
+$('#gBack').onclick=()=>{const f=G&&G.from;stopTimer();show(f==='map'?'map':'home')};
+$('#mapList').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(b&&!b.disabled)playLevel(+b.dataset.k,'map')});
+$('#pBadges').addEventListener('click',e=>{const b=e.target.closest('[data-av]');if(!b||b.disabled)return;S.av=+b.dataset.av;save();renderProf()});
+$('#sndBtn').onclick=()=>{S.snd=!S.snd;save();renderProf();tone([660])};
+$('#resetBtn').onclick=e=>{const b=e.currentTarget;if(!b.classList.contains('warn')){b.classList.add('warn');b.textContent='Tap again';setTimeout(()=>{b.classList.remove('warn');b.textContent='Reset'},3000);return}const snd=S.snd;S=norm({snd});save();toast('Journey reset. Back to Meadow Valley.');show('home')};
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#modal').hidden){$('#modal').hidden=true;show('home')}});
+
+function start(data){
+ S=norm(data&&typeof data.lv==='number'?data:loadLocal());
+ try{window.claude&&window.claude.hot&&window.claude.hot.snapshot&&window.claude.hot.snapshot(()=>S)}catch(e){}
+ show('home');initCloud();
+ try{if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')&&!(window.claude&&window.claude.use))navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
+ try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist().catch(()=>{})}catch(e){}
+}
+const hot=window.claude&&window.claude.hot;
+if(hot&&hot.ready)hot.ready(start);else start(hot&&hot.data||null);
+}
+</script>
+</body>
+</html>

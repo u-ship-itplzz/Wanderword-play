@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6fc0fb"/><stop offset="1" stop-color="#def3ff"/></linearGradient>
+  </defs>
+  <rect width="512" height="512" fill="url(#sky)"/>
+  <circle cx="418" cy="98" r="70" fill="#fff" opacity=".35"/>
+  <circle cx="418" cy="98" r="42" fill="#ffd447"/>
+  <path d="M0 300 C110 250 210 280 300 262 S450 236 512 258 V512 H0Z" fill="#b2e08f"/>
+  <path d="M0 360 C120 320 230 350 330 330 S470 312 512 330 V512 H0Z" fill="#7fc766"/>
+  <path d="M0 430 C140 400 260 424 360 410 S480 398 512 406 V512 H0Z" fill="#4fa154"/>
+  <rect x="112" y="150" width="300" height="300" rx="46" fill="#000" opacity=".14" transform="translate(6 12)"/>
+  <rect x="106" y="140" width="300" height="300" rx="46" fill="#fff"/>
+  <line x1="156" y1="190" x2="356" y2="390" stroke="#ff8a5b" stroke-width="80" stroke-linecap="round" opacity=".55"/>
+  <g font-family="Fredoka" font-weight="600" font-size="70" fill="#1b2427" text-anchor="middle" dominant-baseline="central">
+    <text x="156" y="192">S</text><text x="256" y="192">K</text><text x="356" y="192">A</text>
+    <text x="156" y="292">E</text><text x="256" y="292">U</text><text x="356" y="292">P</text>
+    <text x="156" y="392">R</text><text x="256" y="392">T</text><text x="356" y="392">N</text>
+  </g>
+</svg>

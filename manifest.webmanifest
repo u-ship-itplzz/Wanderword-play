@@ -1,0 +1,16 @@
+{
+  "name": "Wanderword",
+  "short_name": "Wanderword",
+  "description": "A word search journey across ten places. No ads, no purchases.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#eaf3ed",
+  "theme_color": "#2f8a4a",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icons/icon.svg", "sizes": "any", "type": "image/svg+xml" }
+  ]
+}
