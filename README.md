@@ -2,7 +2,7 @@
 
 A word search game where each level brings you closer to the next place on a journey. No ads, no purchases, no sign-up.
 
-**Play:** https://u-ship-itplzz.github.io/wanderword-play/
+**Play:** https://u-ship-itplzz.github.io/Wanderword-play/
 
 ## Put it on an iPad or iPhone
 
